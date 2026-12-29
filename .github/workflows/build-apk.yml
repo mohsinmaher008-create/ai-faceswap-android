@@ -15,9 +15,23 @@ jobs:
         run: npx expo prebuild --platform android --non-interactive
       - name: Fix Kotlin version for Compose
         run: |
-          find android -type f \( -name "*.gradle" -o -name "*.kts" -o -name "*.properties" \) -exec sed -i 's/1\.9\.24/1.9.25/g' {} +
+          find android node_modules/expo-modules-core -type f \( -name "*.gradle" -o -name "*.kts" -o -name "*.properties" \) 2>/dev/null | xargs -r sed -i 's/1\.9\.24/1.9.25/g'
           grep -q "kotlinVersion=" android/gradle.properties && sed -i 's/kotlinVersion=.*/kotlinVersion=1.9.25/' android/gradle.properties || echo "kotlinVersion=1.9.25" >> android/gradle.properties
-          echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            if (fs.existsSync(p)) {
+              let s = fs.readFileSync(p, "utf8");
+              if (!s.includes("suppressKotlinVersionCompatibilityCheck")) {
+                s = s.replace(
+                  /kotlinOptions\s*\{/,
+                  "kotlinOptions {\n        freeCompilerArgs += [\"-P\", \"plugin:androidx.compose.compiler.plugins.kotlin:suppressKotlinVersionCompatibilityCheck=1.9.24\"]"
+                );
+                fs.writeFileSync(p, s);
+              }
+            }
+          '
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,3 +45,4 @@ jobs:
         with:
           name: app-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+concurrency: 
