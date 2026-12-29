@@ -15,8 +15,9 @@ jobs:
         run: npx expo prebuild --platform android --non-interactive
       - name: Fix Kotlin version for Compose
         run: |
-          sed -i 's/1.9.24/1.9.25/g' android/build.gradle
-          echo "kotlinVersion=1.9.25" >> android/gradle.properties
+          find android -type f \( -name "*.gradle" -o -name "*.kts" -o -name "*.properties" \) -exec sed -i 's/1\.9\.24/1.9.25/g' {} +
+          grep -q "kotlinVersion=" android/gradle.properties && sed -i 's/kotlinVersion=.*/kotlinVersion=1.9.25/' android/gradle.properties || echo "kotlinVersion=1.9.25" >> android/gradle.properties
+          echo "android.kotlinVersion=1.9.25" >> android/gradle.properties
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,7 +26,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease -PkotlinVersion=1.9.25
+          ./gradlew assembleRelease -PkotlinVersion=1.9.25 --rerun-tasks
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
