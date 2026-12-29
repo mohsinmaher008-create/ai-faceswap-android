@@ -11,6 +11,16 @@
         "READ_MEDIA_VIDEO",
         "WRITE_EXTERNAL_STORAGE"
       ]
-    }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ]
   }
 }
