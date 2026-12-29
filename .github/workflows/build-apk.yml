@@ -13,6 +13,10 @@ jobs:
         run: npm install
       - name: Prebuild Android
         run: npx expo prebuild --platform android --non-interactive
+      - name: Fix Kotlin version for Compose
+        run: |
+          sed -i 's/1.9.24/1.9.25/g' android/build.gradle
+          echo "kotlinVersion=1.9.25" >> android/gradle.properties
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,7 +26,6 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease -PkotlinVersion=1.9.25
-      
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
